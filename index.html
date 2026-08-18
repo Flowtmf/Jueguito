@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Cuánto conoces a tu novio?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Diseño general oscuro y elegante */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #050505;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Contenedores de pantallas */
+    .screen {
+      display: none;
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .active {
+      display: flex;
+    }
+
+    h1, h2 {
+      font-weight: 300;
+      letter-spacing: 1px;
+      color: #ffecec;
+      text-shadow: 0 0 10px rgba(180, 0, 0, 0.4);
+      margin-bottom: 30px;
+    }
+
+    h1 { font-size: 28px; }
+    h2 { font-size: 22px; line-height: 1.4; margin-bottom: 40px; }
+
+    /* Botón de inicio */
+    .start-btn {
+      background: transparent;
+      color: #e0e0e0;
+      border: 1px solid #660000;
+      padding: 15px 40px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(100, 0, 0, 0.2);
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .start-btn:hover {
+      background: #1a0000;
+      border-color: #a30000;
+      box-shadow: 0 0 20px rgba(163, 0, 0, 0.5);
+      color: white;
+    }
+
+    /* Cuadritos 2x2 */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      width: 100%;
+    }
+
+    .option-btn {
+      background-color: #0a0a0a;
+      border: 1px solid #4a0000;
+      color: #d0d0d0;
+      padding: 20px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.3s;
+      box-shadow: 0 0 8px rgba(74, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 80px;
+      line-height: 1.3;
+    }
+
+    .option-btn:hover {
+      background-color: #140000;
+      border-color: #8b0000;
+      box-shadow: 0 0 15px rgba(139, 0, 0, 0.5);
+    }
+
+    /* Efectos de respuesta */
+    .correct {
+      background-color: rgba(0, 255, 0, 0.1) !important;
+      border-color: #00ff00 !important;
+      box-shadow: 0 0 15px rgba(0, 255, 0, 0.3) !important;
+      color: #fff;
+    }
+
+    .incorrect {
+      background-color: rgba(255, 0, 0, 0.1) !important;
+      border-color: #ff0000 !important;
+      box-shadow: 0 0 15px rgba(255, 0, 0, 0.3) !important;
+      color: #fff;
+    }
+
+    /* Pantallas Especiales */
+    .interstitial h1 {
+      font-size: 36px;
+      color: #ff3333;
+      text-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+      text-transform: uppercase;
+      letter-spacing: 5px;
+    }
+
+    #mentira-screen {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: black;
+      color: #ff0000;
+      z-index: 9999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      font-size: 10vw;
+      font-weight: bold;
+      font-family: sans-serif;
+    }
+
+    /* Poema Final Ajustado para lectura completa sin cortes */
+    #poem-screen {
+      max-width: 650px;
+      width: 90%;
+      height: 85vh;
+      background-color: #080808;
+      border: 1px solid #330000;
+      border-radius: 12px;
+      box-shadow: 0 0 30px rgba(100, 0, 0, 0.2);
+      overflow-y: auto;
+      padding: 30px;
+      text-align: left;
+      line-height: 1.8;
+      font-size: 15px;
+      color: #d5d5d5;
+      margin: auto;
+    }
+
+    #poem-screen.active {
+      display: block; /* Soluciona el problema de corte en flexbox */
+    }
+    
+    #poem-screen p {
+      margin: 0;
+    }
+
+    #poem-screen::-webkit-scrollbar { width: 6px; }
+    #poem-screen::-webkit-scrollbar-track { background: #050505; }
+    #poem-screen::-webkit-scrollbar-thumb { background: #5a0000; border-radius: 5px; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla de Inicio -->
+  <div class="screen active" id="start-screen">
+    <h1>¿Cuánto conoces a tu novio?</h1>
+    <h2 style="font-size: 16px; color: #888;">Una prueba solo para ti.</h2>
+    <button class="start-btn" onclick="startGame()">Empezar</button>
+  </div>
+
+  <!-- Pantalla de Juego -->
+  <div class="screen" id="game-screen">
+    <h2 id="question-text"></h2>
+    <div class="grid" id="options-grid">
+      <!-- Los botones se generan con JavaScript -->
+    </div>
+  </div>
+
+  <!-- Pantalla de "Tenemos que hablar" (Fallo) -->
+  <div class="screen" id="fail-screen">
+    <h1 style="color: #ff4444;">Tenemos que hablar... 😒</h1>
+  </div>
+
+  <!-- Pantallas Intermedias -->
+  <div class="screen interstitial" id="trampa-screen">
+    <h1>Nivel Trampa 😾</h1>
+  </div>
+  <div class="screen interstitial" id="imposible-screen">
+    <h1>Nivel Imposible ☠️</h1>
+  </div>
+
+  <!-- Flash de Mentira -->
+  <div id="mentira-screen">Mentira</div>
+
+  <!-- Pantalla del Poema Final -->
+  <div class="screen" id="poem-screen">
+    <p>
+      Mi amor, hoy quise hacerte un juego,<br>
+      pero mientras pensaba en las preguntas<br>
+      me di cuenta de algo muy bonito:<br>
+      cómo puedo preguntarte cuánto me conoces<br>
+      si ni siquiera yo termino de conocerme por completo?<br><br>
+      Hay partes de mí que todavía estoy descubriendo,<br>
+      rincones de mi corazón que pocas veces dejo ver,<br>
+      pensamientos que escondo detrás de un “estoy bien”,<br>
+      miedos que convierto en silencio,<br>
+      y sentimientos que a veces no sé cómo explicar<br>
+      pero que contigo terminan encontrando palabras.<br><br>
+      Por eso hice este juego.<br>
+      No solamente para saber si recuerdas<br>
+      cuál es mi comida favorita,<br>
+      qué cosas me ponen celoso 😒,<br>
+      qué hago cuando tengo sueño<br>
+      o cuáles son minhas pequeñas manías.<br><br>
+      Lo hice porque quería jugar contigo<br>
+      de una manera diferente.<br>
+      Quería ver cuánto de mí<br>
+      se ha quedado guardado en tu memoria.<br>
+      Porque amar a alguien también es eso:<br>
+      aprender sus pequeños detalles.<br>
+      Aprender cómo cambia su voz cuando está triste ,<br>
+      cómo escribe cuando está emocionado,<br>
+      cómo habla cuando tiene sueño,<br>
+      qué cosas lo hacen reír,<br>
+      qué cosas le duelen aunque diga que no ☹️,<br>
+      qué palabras necesita escuchar<br>
+      cuando siente que no está haciendo las cosas bien.<br><br>
+      Y quizá por eso algunas preguntas<br>
+      sean difíciles.<br>
+      Quizá te ponga cuatro respuestas<br>
+      que parezcan exactamente iguales,<br>
+      quizá esconda alguna trampa<br>
+      para hacerte pensar un poquito más,<br>
+      quizá alguna te haga decir:<br>
+      “Amor, y yo cómo se supone que voy a saber eso?” 😩♥️<br><br>
+      Pero no quiero que tengas miedo de equivocarte.<br>
+      Porque esto no es un examen<br>
+      en el que tengas que demostrarme cuánto me amas.<br>
+      No hay una nota que pueda medir lo que siento por ti.<br>
+      No existe una cantidad de respuestas correctas<br>
+      que pueda explicar todo lo que hemos vivido.<br><br>
+      Y si fallas una pregunta ☹️,<br>
+      no significa que no me conozcas.<br>
+      Significa simplemente<br>
+      que todavía nos quedan cosas por descubrir.<br>
+      Y eso, sinceramente,<br>
+      es una de las cosas más bonitas de amarte.<br>
+      Porque no quiero que algún día<br>
+      lleguemos al punto de decir:<br>
+      “Ya lo sabemos todo del otro.”<br>
+      Quiero seguir descubriéndote.<br>
+      Quiero seguir encontrando nuevas versiones de ti,<br>
+      nuevas sonrisas, nuevos sueños,<br>
+      nuevas cosas que te emocionen,<br>
+      nuevas maneras de hacerte feliz.<br>
+      Quiero conocer incluso esas partes tuyas<br>
+      que todavía no sabes cómo mostrarme.<br><br>
+      Y también quiero que tú conozcas las mías.<br>
+      Que algún día puedas reconocer mi silencio<br>
+      sin que tenga que decirte nada.<br>
+      Que sepas cuándo necesito un abrazo<br>
+      aunque diga que no necesito nada.<br>
+      Que puedas mirar mis ojos<br>
+      y descubrir aquello que mi boca no consiguió explicar.<br>
+      Que sepas cuándo estoy cansado,<br>
+      cuándo estoy preocupado,<br>
+      cuándo algo me duele ☹️,<br>
+      cuándo simplemente necesito sentir<br>
+      que la persona que amo sigue ahí.<br><br>
+      Porque contigo no quiero ser solamente<br>
+      el hombre al que conoces por sus gustos.<br>
+      Quiero ser el hombre<br>
+      cuyos sueños conoces.<br>
+      El hombre cuyos miedos entiendes.<br>
+      El hombre cuyos defectos has visto<br>
+      y aun así decides abrazar.<br>
+      El hombre que intenta mejorar,<br>
+      que se equivoca, que aprende,<br>
+      que algunas veces no sabe cómo hacer las cosas,<br>
+      pero que quiere seguir creciendo<br>
+      para poder amarte de una manera más bonita.<br><br>
+      Y si este juego tiene una pregunta imposible,<br>
+      es esta:<br>
+      Cuánto te amo?<br>
+      Porque no hay cuatro opciones para eso.<br>
+      No existe:<br>
+      A) Muchísimo.<br>
+      B) Demasiado.<br>
+      C) Infinitamente.<br>
+      D) Todas las anteriores.<br>
+      Porque ninguna alcanza.<br><br>
+      Te amo en esos momentos<br>
+      en los que todo está bien<br>
+      y también en aquellos días<br>
+      en los que las cosas pesan un poquito más ☹️.<br>
+      Te amo cuando nos reímos por cualquier tontería,<br>
+      cuando hablamos durante horas,<br>
+      cuando nos quedamos sin saber qué decir,<br>
+      cuando simplemente estamos ahí.<br>
+      Te amo en los recuerdos que ya tenemos<br>
+      y en todos aquellos que todavía nos faltan.<br>
+      Te amo en las pequeñas cosas:<br>
+      en una conversación,<br>
+      en una mirada,<br>
+      en un mensaje inesperado,<br>
+      en una sonrisa tuya,<br>
+      en ese pequeño instante<br>
+      en el que recuerdo que eres mi persona<br>
+      y el corazón se me vuelve un poquito más tranquilo.<br><br>
+      Y si el juego también tuviera una pregunta sobre el futuro,<br>
+      quizá te preguntaría:<br>
+      “Qué quiere construir él con la persona que ama?”<br>
+      Y entre cuatro respuestas,<br>
+      yo escogería una:<br>
+      Una vida contigo.<br><br>
+      No necesariamente una vida perfecta,<br>
+      porque sé que no existe.<br>
+      Una vida real.<br>
+      Con días buenos y días difíciles ,<br>
+      con risas hasta que nos duela el estómago,<br>
+      con conversaciones a medianoche,<br>
+      con abrazos después de una discusión,<br>
+      con planes que salgan bien<br>
+      y otros que tengamos que volver a intentar.<br>
+      Una vida donde podamos mirar atrás<br>
+      y decir:<br>
+      “Mira todo lo que logramos.”<br><br>
+      Quiero algún día tener recuerdos contigo<br>
+      que todavía no existen.<br>
+      Lugares donde todavía no hemos estado.<br>
+      Fotografías que todavía no hemos tomado.<br>
+      Abrazos que todavía no nos hemos dado.<br>
+      Historias que todavía no hemos vivido.<br>
+      Quiero que nuestro futuro tenga<br>
+      tantas páginas nuevas<br>
+      que cuando miremos hacia atrás<br>
+      nos sorprendamos de todo lo que fuimos capaces de construir.<br><br>
+      Y quizá por eso este pequeño juego<br>
+      signifique mucho más de lo que parece.<br>
+      Porque detrás de cada pregunta<br>
+      hay una parte de mí.<br>
+      Detrás de cada respuesta<br>
+      hay un recuerdo.<br>
+      Y detrás de todo el juego<br>
+      hay algo que quería decirte<br>
+      sin necesidad de ponerlo como pregunta:<br><br>
+      Gracias por conocerme.<br>
+      Gracias por aprenderme.<br>
+      Gracias por quedarte a descubrir<br>
+      las partes de mí que no siempre son fáciles.<br>
+      Gracias por cada vez que has intentado entenderme,<br>
+      por cada momento en el que me has escuchado,<br>
+      por cada recuerdo que has dejado en mi corazón.<br><br>
+      Y si algún día me preguntas:<br>
+      “Cuál fue la respuesta correcta de todo este juego?”<br>
+      Te voy a decir algo:<br>
+      No fue la que marcaste en la pantalla.<br>
+      No fue la que tenía más puntos.<br>
+      No fue la que te hizo ganar.<br>
+      La respuesta correcta siempre estuvo<br>
+      en algo mucho más sencillo.<br>
+      En la persona que hizo que quisiera crear este juego.<br>
+      En la persona para quien quería preparar estas preguntas.<br>
+      En la persona que espero que algún día<br>
+      conozca hasta mis silencios.<br>
+      En la persona que me inspira<br>
+      a escribir cosas que antes ni siquiera sabía cómo sentir.<br>
+      Tú.<br><br>
+      Así que juega, mi amor.<br>
+      Equivócate si tienes que hacerlo.<br>
+      Ríete de las preguntas.<br>
+      Enójate conmigo por las trampas 😒<br>
+      Dime que hice las opciones demasiado parecidas.<br>
+      Hazme reclamarte porque “esa respuesta era obvia”.<br><br>
+      Y al final, cuando termines,<br>
+      cuando hayas respondido absolutamente todo,<br>
+      quiero que recuerdes algo:<br>
+      Este juego tenía muchas preguntas,<br>
+      muchas opciones<br>
+      y muchísimas posibilidades...<br>
+      pero había una sola respuesta<br>
+      que yo ya había elegido desde antes de comenzar.<br><br>
+      Si me preguntaran a quién volvería a elegir,<br>
+      entre todas las personas,<br>
+      en todos los lugares,<br>
+      en todas las versiones posibles de mi vida...<br>
+      No necesitaría leer las opciones.<br>
+      No necesitaría pensarlo.<br>
+      No necesitaría ninguna pista.<br>
+      Te elegiría a ti.<br>
+      Una vez.<br>
+      Y después otra.<br>
+      Y otra.<br>
+      Y todas las veces que la vida<br>
+      me volviera a poner frente a ti.<br><br>
+      Porque quizá este sea un juego<br>
+      para descubrir cuánto sabes de mí...<br>
+      pero tú, mi amor,<br>
+      eres una de las respuestas más bonitas<br>
+      que la vida me ha permitido encontrar.<br>
+      Y si algún día vuelvo a perderme ☹️,<br>
+      ojalá sea encontrándome otra vez en tus ojos.<br><br>
+      Te amo, mi amor ♥️
+    </p>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Nombre completo de tu novio que te ama mucho?",
+        options: [
+          { t: "Yeric Cardona Valencia", c: false },
+          { t: "Yerik Carmona Valencia", c: false },
+          { t: "Yerik Cardona Valencia", c: true },
+          { t: "Yerick Cardona Valencia", c: false }
+        ]
+      },
+      {
+        q: "¿Qué prefiero cuando tengo hambre?",
+        options: [
+          { t: "Algo dulce", c: false },
+          { t: "Algo salado", c: true },
+          { t: "Depende del día", c: false },
+          { t: "No comer y esperar después", c: false }
+        ]
+      },
+      {
+        q: "Cuando estoy estresado, ¿qué es más probable que haga? ☹️",
+        options: [
+          { t: "Me quede completamente callado", c: false },
+          { t: "Me ponga a dormir", c: false },
+          { t: "Me ponga a pensar demasiado las cosas", c: false },
+          { t: "Escuchar música", c: true }
+        ]
+      },
+      {
+        q: "¿Qué me molesta MÁS?",
+        options: [
+          { t: "Que me ignoren", c: true },
+          { t: "Que me mientan", c: false },
+          { t: "Que me hablen de una manera que siento fría", c: false },
+          { t: "Que no me expliquen las cosas", c: false }
+        ]
+      },
+      {
+        q: "Si estoy triste y digo “estoy bien”, ¿qué significa realmente? ☹️",
+        options: [
+          { t: "Que sí estoy bien", c: false },
+          { t: "Que no quiero hablar", c: false },
+          { t: "Que probablemente necesito que me pregunten otra vez", c: true },
+          { t: "Que quiero estar completamente solo", c: false }
+        ]
+      },
+      {
+        q: "¿Qué detalle pequeño podría hacerme más feliz?",
+        options: [
+          { t: "Un regalo caro", c: false },
+          { t: "Una carta hecha a mano", c: true },
+          { t: "Una foto juntos", c: false },
+          { t: "Que me sorprendan sin decirme nada", c: false }
+        ]
+      },
+      {
+        q: "¿Qué hago MÁS cuando tengo sueño?",
+        options: [
+          { t: "Me pongo más cariñoso", c: false },
+          { t: "Empiezo a decir bobadas", c: true },
+          { t: "Me quedo callado", c: false },
+          { t: "Me da por seguir hablando aunque debería dormir", c: false }
+        ]
+      },
+      {
+        id: "todas_1",
+        q: "¿Cuál de estas cosas me daría MÁS celos? 😒",
+        options: [
+          { t: "Que alguien te mire", c: false },
+          { t: "Que alguien te hable", c: false },
+          { t: "Que alguien te haga un cumplido", c: false },
+          { t: "Todas las anteriores (No soy celoso)", c: true }
+        ]
+      },
+      {
+        q: "Si pudiera elegir una sola cosa para nuestro futuro, ¿qué escogería?",
+        options: [
+          { t: "Viajar por el mundo", c: false },
+          { t: "Tener mucho dinero", c: false },
+          { t: "Vivir juntos y construir nuestro hogar", c: true },
+          { t: "Tener una vida llena de aventuras", c: false }
+        ]
+      },
+      {
+        q: "¿Qué prefiero recibir de alguien que amo?",
+        options: [
+          { t: "Palabras bonitas", c: false },
+          { t: "Tiempo", c: true },
+          { t: "Regalos", c: false },
+          { t: "Actos de amor", c: false }
+        ]
+      },
+      {
+        q: "Si me haces elegir entre dormir temprano o seguir hablando contigo, ¿qué hago?",
+        options: [
+          { t: "Duermo", c: false },
+          { t: "Intento dormir pero sigo hablando", c: true },
+          { t: "Digo que voy a dormir y me quedo despierto", c: false },
+          { t: "Depende de cuánto sueño tenga", c: false }
+        ]
+      },
+      // --- NIVEL TRAMPA ---
+      {
+        isInterstitial: "trampa"
+      },
+      {
+        q: "Si un zancudo te pica, ¿qué pienso primero?",
+        options: [
+          { t: "“Pobrecita mi bebé”", c: false },
+          { t: "“Hay que matar ese zancudo”", c: false },
+          { t: "“POR QUÉ ME LA TIENE QUE TOCAR?”", c: true },
+          { t: "“Necesitamos comprar repelente”", c: false }
+        ]
+      },
+      {
+        q: "Si estamos enojaditos y me dices “ya no te quiero”, ¿qué sería MÁS probable que haga? ☹️",
+        options: [
+          { t: "Me voy inmediatamente", c: false },
+          { t: "Me enojo y dejo de hablar", c: false },
+          { t: "Intento solucionar las cosas", c: false },
+          { t: "Me pongo tite", c: true }
+        ]
+      },
+      {
+        id: "todas_2",
+        q: "¿Cuál de estas cosas me pondría celoso MÁS rápido? 😒",
+        options: [
+          { t: "Que te pidan un favor", c: false },
+          { t: "Que alguien te escriba", c: false },
+          { t: "QUE LE DES UN PICO EN EL CACHETE A ALGUIEN", c: false },
+          { t: "(todas)", c: true }
+        ]
+      },
+      {
+        q: "Si me dices “adivina qué te compré”, ¿qué hago?",
+        options: [
+          { t: "Intento adivinar seriamente", c: false },
+          { t: "Digo cualquier cosa", c: false },
+          { t: "Empiezo a hacer mil preguntas", c: true },
+          { t: "Me obsesiono hasta descubrirlo", c: false }
+        ]
+      },
+      {
+        q: "Si estoy haciendo algo para sorprenderte y me preguntas qué es, ¿qué hago?",
+        options: [
+          { t: "Te lo cuento", c: false },
+          { t: "Te doy una pista y luego otra ☹️", c: true },
+          { t: "Te digo “nada”", c: false },
+          { t: "Me pongo misterioso y no te digo absolutamente nada", c: false }
+        ]
+      },
+      {
+        q: "Si tengo una idea romántica, ¿qué es más probable?",
+        options: [
+          { t: "Hacer algo sencillo", c: false },
+          { t: "Intentar hacerlo perfecto aunque me demore", c: true },
+          { t: "Gastar dinero en algo grande", c: false },
+          { t: "Cambiar la idea varias veces hasta que me guste", c: false }
+        ]
+      },
+      {
+        q: "¿Qué me dolería MÁS? ☹️",
+        options: [
+          { t: "Que olvidaras una fecha", c: false },
+          { t: "Que no te gustara un regalo mío", c: true },
+          { t: "Que pensaras que no te amo", c: false },
+          { t: "Que sintieras que no eres importante para mí", c: false }
+        ]
+      },
+      {
+        q: "Si pudieras leer mi mente durante una cita, ¿qué encontrarías MÁS?",
+        options: [
+          { t: "“Qué bonita está”", c: false },
+          { t: "“¿Estará feliz?”", c: false },
+          { t: "“La amo muchísimo”", c: false },
+          { t: "Las tres anteriores al mismo tiempo ♥️", c: true }
+        ]
+      },
+      // --- NIVEL IMPOSIBLE ---
+      {
+        isInterstitial: "imposible"
+      },
+      {
+        q: "¿Qué prefiero?",
+        options: [
+          { t: "Que me digas “te amo” muchas veces", c: false },
+          { t: "Que me demuestres que me amas sin decirlo", c: false },
+          { t: "Que me escribas algo profundo", c: false },
+          { t: "Que hagas algo pequeño pensando específicamente en mí", c: true }
+        ]
+      },
+      {
+        q: "Si pudiera guardar UN solo recuerdo de nuestra relación para siempre, ¿cuál escogería?",
+        options: [
+          { t: "Nuestro primer beso", c: true },
+          { t: "Cuando me pegas", c: false },
+          { t: "Un momento en el que estuvimos completamente felices", c: false },
+          { t: "El recuerdo que más me haga sentir que somos nosotros", c: false }
+        ]
+      },
+      {
+        q: "¿Cuál de estas frases se parece MÁS a algo que yo diría? ☹️",
+        options: [
+          { t: "“No necesito a nadie.”", c: false },
+          { t: "“Me da igual lo que pase.”", c: false },
+          { t: "“Aunque tenga mis fallas, quiero mejorar.”", c: false },
+          { t: "“Prefiero no demostrar lo que siento.”", c: true }
+        ]
+      },
+      {
+        q: "Si mañana perdiéramos todas nuestras fotos y recuerdos materiales, ¿qué sería lo que más me importaría? ☹️",
+        options: [
+          { t: "Recuperar las fotos", c: false },
+          { t: "Volver a comprar los regalos", c: false },
+          { t: "Tener nuevos recuerdos contigo", c: true },
+          { t: "Guardar las conversaciones", c: false }
+        ]
+      },
+      {
+        q: "¿Qué creo que hace especial nuestro amor?",
+        options: [
+          { t: "Todo lo que hemos vivido", c: false },
+          { t: "Que seguimos eligiéndonos incluso después de momentos difíciles", c: true },
+          { t: "La cantidad de tiempo que llevamos", c: false },
+          { t: "Lo mucho que nos queremos", c: false }
+        ]
+      },
+      {
+        id: "final",
+        q: "Y LA TRAMPA FINAL ♥️: ¿Quién es la persona que más amo?",
+        options: [
+          { t: "Mi familia", c: false },
+          { t: "Yo mismo", c: false },
+          { t: "Sharon", c: false },
+          { t: "La respuesta que mi novia diga porque ella me manda ♥️", c: true }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startGame() {
+      currentIndex = 0;
+      loadQuestion();
+    }
+
+    function shuffle(array) {
+      let m = array.length, t, i;
+      while (m) {
+        i = Math.floor(Math.random() * m--);
+        t = array[m];
+        array[m] = array[i];
+        array[i] = t;
+      }
+      return array;
+    }
+
+    function loadQuestion() {
+      const qData = questions[currentIndex];
+      
+      if (qData.isInterstitial) {
+        switchScreen(qData.isInterstitial + '-screen');
+        setTimeout(() => {
+          currentIndex++;
+          loadQuestion();
+        }, 2500);
+        return;
+      }
+
+      switchScreen('game-screen');
+      document.getElementById('question-text').innerText = qData.q;
+      
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+
+      let opts = [...qData.options];
+      opts = shuffle(opts);
+
+      opts.forEach(opt => {
+        const btn = document.createElement('div');
+        btn.className = 'option-btn';
+        btn.innerText = opt.t;
+        btn.onclick = () => handleAnswer(opt.c, btn, qData.id);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(isCorrect, btnElement, qId) {
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.onclick = null);
+
+      if (isCorrect) {
+        if (qId === "todas_1" || qId === "todas_2") {
+          allBtns.forEach(b => b.classList.add('correct'));
+        } else {
+          btnElement.classList.add('correct');
+        }
+
+        if (qId === "final") {
+          setTimeout(() => {
+            const mentira = document.getElementById('mentira-screen');
+            mentira.style.display = 'flex';
+            setTimeout(() => {
+              mentira.style.display = 'none';
+              switchScreen('poem-screen');
+            }, 40);
+          }, 600);
+          return;
+        }
+
+        setTimeout(() => {
+          currentIndex++;
+          if (currentIndex < questions.length) {
+            loadQuestion();
+          }
+        }, 800);
+        
+      } else {
+        btnElement.classList.add('incorrect');
+        setTimeout(() => {
+          switchScreen('fail-screen');
+          setTimeout(() => {
+            currentIndex = 0;
+            loadQuestion();
+          }, 2500);
+        }, 800);
+      }
+    }
+  </script>
+</body>
+</html>
